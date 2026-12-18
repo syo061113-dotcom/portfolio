@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base target="_blank">
+<meta charset="UTF-8">
+<style>
+  body{font-family:"Hiragino Kaku Gothic ProN","BIZ UDPGothic","Noto Sans JP",sans-serif;font-size:14px;color:#24292f;margin:0;padding:12px;background:#fff}
+  h1{font-size:17px;margin:0 0 4px}
+  .lead{color:#6b7280;font-size:13px;margin:0 0 12px}
+  .step{border:1px solid #e3ded2;border-radius:10px;padding:10px 12px;margin-bottom:12px}
+  .step.done{border-color:#9fd3b3;background:#f2faf5}
+  .step.lock{opacity:.45;pointer-events:none}
+  .step h2{font-size:15px;margin:0 0 6px;display:flex;gap:6px;align-items:center}
+  .num{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#2f6fb3;color:#fff;align-items:center;justify-content:center;font-size:13px;flex:none}
+  .step.done .num{background:#2e9e5b}
+  p{margin:6px 0;line-height:1.55}
+  .sub{color:#6b7280;font-size:12px}
+  button{font:inherit;border:0;border-radius:8px;padding:9px 12px;background:#2f6fb3;color:#fff;cursor:pointer;width:100%;margin-top:6px;font-size:14px}
+  button.gray{background:#ece8de;color:#24292f}
+  button:disabled{opacity:.5}
+  input,select{font:inherit;width:100%;box-sizing:border-box;padding:7px;border:1px solid #cfc9bb;border-radius:6px;margin-top:4px}
+  .msg{margin-top:6px;font-size:13px}
+  .ok{color:#2e7d4f} .ng{color:#b3352d}
+  .url{word-break:break-all;background:#f6f4ee;border-radius:6px;padding:6px;font-size:12px;margin-top:6px}
+  ol{margin:6px 0;padding-left:20px} li{margin:3px 0}
+  details{margin-top:6px} summary{cursor:pointer;color:#2f6fb3}
+  .checks div{padding:4px 0;border-bottom:1px solid #eee}
+  footer{color:#6b7280;font-size:11px;text-align:center;margin-top:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<h1>九九チェック　はじめに</h1>
+<p class="lead">上から順にボタンを押してください。</p>
+
+<div class="step" id="s1">
+  <h2><span class="num">1</span>初期設定をする</h2>
+  <p>シート（名簿・記録・設定など）を用意します。</p>
+  <button id="b1" onclick="step1()">初期設定をする</button>
+  <div class="msg" id="m1"></div>
+</div>
+
+<div class="step lock" id="s2">
+  <h2><span class="num">2</span>名簿を入れる</h2>
+  <p>学級名：</p>
+  <input id="cls" placeholder="例：3年1組" onchange="saveCls()">
+  <p style="margin-top:10px"><b>A. Classroomから取りこむ（かんたん）</b></p>
+  <button onclick="loadCourses()">自分のクラスを表示する</button>
+  <div id="courseBox"></div>
+  <p style="margin-top:10px"><b>B. 自分で入力する</b></p>
+  <p class="sub">「名簿」シートに 番号・名前・学校アカウント（メールアドレス）を1行に1人ずつ入れます。</p>
+  <button class="gray" onclick="google.script.run.openSheet('名簿')">「名簿」シートを開く</button>
+  <button onclick="refresh()">入れおわったら押す（名簿をたしかめる）</button>
+  <div class="msg" id="m2"></div>
+</div>
+
+<div class="step lock" id="s3">
+  <h2><span class="num">3</span>アプリを公開する</h2>
+  <p>子どもと先生が使うページ（アプリ）を作ります。最初の1回だけです。</p>
+  <button class="gray" onclick="openEditor()">Apps Script を開く</button>
+  <ol>
+    <li>開いた画面の右上の <b>「デプロイ」</b> →<b>「新しいデプロイ」</b></li>
+    <li>「説明」に <b>九九チェック</b> と入れる（ほかの欄は最初から入っています）</li>
+    <li>右下の <b>「デプロイ」</b>を押す（「アクセスを承認」が出たら、許可する）</li>
+    <li>「ウェブアプリ」の <b>URLの下の「コピー」</b>を押す</li>
+    <li><b>「完了」</b>を押してこの画面にもどり、下に貼って「保存」</li>
+  </ol>
+  <input id="manualUrl" placeholder="https://script.google.com/…/exec">
+  <button id="b3" onclick="saveUrl()">URLを保存</button>
+  <div class="msg" id="m3"></div>
+</div>
+
+<div class="step lock" id="s4">
+  <h2><span class="num">4</span>子どもに配る</h2>
+  <p>このURLを Classroom などで子どもに配ります。</p>
+  <div class="url" id="url">―</div>
+  <button onclick="copyText(document.getElementById('url').textContent,'m4')">URLをコピー</button>
+  <button class="gray" onclick="copyText(classroomText(),'m4')">Classroomに貼る文面をコピー</button>
+  <button class="gray" onclick="openUrl('')">先生の画面を開いてみる</button>
+  <button class="gray" onclick="openUrl('?view=child')">子どもの画面をためす（記録しない）</button>
+  <div class="msg" id="m4"></div>
+</div>
+
+<div class="step">
+  <h2>困ったとき</h2>
+  <button class="gray" onclick="runCheck()">設定チェック</button>
+  <div class="checks" id="checks"></div>
+</div>
+
+<div id="upd" class="msg"></div>
+<footer id="foot"></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let ST = null;
+
+function run(fn, ...args){
+  return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+}
+const errText = e => {
+  const m = String((e && e.message) || e);
+  if(/PERMISSION_DENIED|ストレージからの読み取り/.test(m)) return "ほかのGoogleアカウント（個人のGmailなど）と同時にログインしているため動けません。学校のアカウントだけでログインしたChrome（学校用のプロフィールやシークレットウィンドウ）で、このスプレッドシートを開き直してください。";
+  return m;
+};
+
+function render(st){
+  ST = st;
+  $("foot").innerHTML = `${esc(st.about.app)}　バージョン ${esc(st.about.version)}<br>制作：${esc(st.about.creator)}`;
+  const s1 = st.setup, s2 = s1 && st.students > 0, s3 = s2 && !!st.url;
+  $("s1").classList.toggle("done", s1);
+  $("s2").classList.toggle("lock", !s1); $("s2").classList.toggle("done", s2);
+  $("s3").classList.toggle("lock", !s2); $("s3").classList.toggle("done", s3);
+  $("s4").classList.toggle("lock", !s3); $("s4").classList.toggle("done", s3);
+  if(s1){
+    $("b1").textContent = "初期設定をやり直す（記録は消えません）";
+    $("m1").innerHTML = `<span class="ok">✓ できました。先生のアカウント：${esc((st.teachers||[]).join("、"))}</span>`;
+    if(document.activeElement !== $("cls")) $("cls").value = st.className || "";
+    $("m2").innerHTML = st.students ? `<span class="ok">✓ 名簿：${st.students}人</span>${st.noEmail?`<br><span class="ng">学校アカウントが空の人：${st.noEmail}人</span>`:""}` : `<span class="sub">まだ名簿がありません。</span>`;
+  }
+  if(st.url){
+    $("url").textContent = st.url;
+    $("m3").innerHTML = `<span class="ok">✓ 公開しました。</span>`;
+    $("b3").textContent = "URLを保存し直す";
+  }
+}
+async function refresh(){ try{ render(await run("getStatus")); }catch(e){ $("m1").innerHTML = `<span class="ng">${esc(errText(e))}</span>`; } }
+// 新しい版のお知らせ（読むだけ。こちらからは何も送らない）
+run("checkUpdate", false).then(u => {
+  if(u && u.ok && u.newer) $("upd").innerHTML = `<span class="ng">新しい版（バージョン ${esc(u.latest)}）があります。いまは ${esc(u.current)} です。</span><br><span class="sub">${esc(u.howto || "マニュアルの「アップデートのしかた」を見てください。")}</span>${u.updateUrl ? `<br><a href="${esc(u.updateUrl)}" target="_blank" rel="noopener">アップデートはこちら（新しいファイル）</a>` : ""}${u.manualUrl ? `　<a href="${esc(u.manualUrl)}" target="_blank" rel="noopener">マニュアル</a>` : ""}`;
+}).catch(() => {});
+
+async function step1(){
+  $("b1").disabled = true; $("m1").textContent = "用意しています…（数十秒かかることがあります）";
+  try{ render(await run("setupSheets")); }catch(e){ $("m1").innerHTML = `<span class="ng">うまくいきませんでした：${esc(errText(e))}</span>`; }
+  $("b1").disabled = false;
+}
+async function saveCls(){ try{ render(await run("saveClassName", $("cls").value)); }catch(e){} }
+
+async function loadCourses(){
+  $("courseBox").innerHTML = `<p class="sub">読みこみ中…</p>`;
+  try{
+    const r = await run("listCourses");
+    if(!r.ok){ $("courseBox").innerHTML = `<p class="ng">${esc(r.message)}</p>`; return; }
+    if(!r.courses.length){ $("courseBox").innerHTML = `<p class="ng">先生として入っているクラスが見つかりませんでした。Bの方法で入力してください。</p>`; return; }
+    $("courseBox").innerHTML = `<select id="course">${r.courses.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select>
+      <button onclick="importCourse()">このクラスの子どもを名簿に入れる</button>`;
+  }catch(e){ $("courseBox").innerHTML = `<p class="ng">${esc(errText(e))}</p>`; }
+}
+async function importCourse(){
+  $("m2").textContent = "取りこんでいます…";
+  try{
+    const r = await run("importCourse", $("course").value);
+    if(!r.ok){ $("m2").innerHTML = `<span class="ng">${esc(r.message)}</span>`; return; }
+    await refresh();
+    $("m2").innerHTML += `<br><span class="ok">${r.added}人を追加しました。</span><br><span class="sub">番号は名前の順に仮でつけています。「名簿」シートで出席番号に直してください。</span>`;
+  }catch(e){ $("m2").innerHTML = `<span class="ng">${esc(errText(e))}</span>`; }
+}
+
+function openEditor(){ if(ST && ST.editorUrl) window.open(ST.editorUrl); }
+async function saveUrl(){
+  const r = await run("saveAppUrl", $("manualUrl").value);
+  if(r.ok) refresh(); else $("m3").innerHTML = `<span class="ng">${esc(r.message)}</span>`;
+}
+
+function classroomText(){
+  return `九九のれんしゅうアプリです。学校のアカウントで ひらいてね。\n${ST && ST.url || ""}`;
+}
+function copyText(text, msgId){
+  const done = () => { $(msgId).innerHTML = `<span class="ok">コピーしました。</span>`; };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallback());
+  else fallback();
+  function fallback(){ const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); done(); }
+}
+function openUrl(q){ if(ST && ST.url) window.open(ST.url + q); }
+
+async function runCheck(){
+  $("checks").innerHTML = `<p class="sub">しらべています…</p>`;
+  try{
+    const list = await run("checkAll");
+    $("checks").innerHTML = list.map(c => `<div><span class="${c.ok?"ok":"ng"}">${c.ok?"✓":"✕"}</span> <b>${esc(c.label)}</b><br><span class="sub">${esc(c.msg)}</span></div>`).join("");
+  }catch(e){ $("checks").innerHTML = `<p class="ng">${esc(errText(e))}</p>`; }
+}
+
+refresh();
+// シートで名簿を入れて、案内にもどってきたら自動でたしかめ直す
+window.addEventListener("focus", () => refresh());
+</script>
+</body>
+</html>
