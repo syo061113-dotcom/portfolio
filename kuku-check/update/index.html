@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>九九チェック アップデート</title>
+<style>
+  :root{--main:#2f6fb3;--ok:#2e8b57;--ink:#24292f;--sub:#6b7280;--line:#e3ded2;--bg:#f6f4ec}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","BIZ UDPGothic","Noto Sans JP",sans-serif;font-size:16px;line-height:1.7}
+  header{background:var(--main);color:#fff;padding:14px 20px}
+  header h1{margin:0;font-size:20px}
+  main{max-width:820px;margin:0 auto;padding:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+  .card.done{border-color:var(--ok);background:#f3fbf6}
+  h2{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:10px}
+  .num{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--main);color:#fff;align-items:center;justify-content:center;font-size:16px;flex:none}
+  .done .num{background:var(--ok)}
+  .sub{color:var(--sub);font-size:14px}
+  .btn{display:inline-block;font:inherit;font-size:17px;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;background:var(--main);color:#fff;text-decoration:none}
+  .btn.gray{background:#eceae2;color:var(--ink)}
+  .btn.copied{background:var(--ok)}
+  .file{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .file.done{border-color:var(--ok);background:#f3fbf6}
+  .file b{font-size:17px;min-width:140px}
+  .file .how{flex:1 1 300px;font-size:14px}
+  kbd{background:#f1f1f1;border:1px solid #ccc;border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:13px;font-family:inherit}
+  ol{margin:6px 0;padding-left:1.4em} li{margin:3px 0}
+  .warn{background:#fdeceb;color:#a3302a;border-radius:8px;padding:8px 12px;font-size:14px;margin-top:8px}
+  .ver{font-size:15px;margin:4px 0 0}
+  label.chk{display:inline-flex;align-items:center;gap:6px;font-size:15px;margin-top:8px;cursor:pointer}
+  label.chk input{width:20px;height:20px}
+  ul.notes{margin:4px 0 0;padding-left:1.4em;font-size:15px}
+</style>
+</head>
+<body>
+<header><h1>九九チェック　アップデート</h1></header>
+<main>
+  <div class="card">
+    <p class="ver" id="ver">最新版の情報を読みこんでいます…</p>
+    <ul class="notes" id="notes"></ul>
+    <p class="sub">上から順に進めてください。名簿や記録はそのまま残り、子どもに配ったURLも変わりません。10分ほどで終わります。<br>
+    <b>学校のアカウントだけでログインした Chrome</b>（学校用のプロフィールやシークレットウィンドウ）で行ってください。</p>
+  </div>
+
+  <div class="card" id="c1">
+    <h2><span class="num">1</span>自分の Apps Script を開く</h2>
+    <div id="open1"></div>
+    <label class="chk"><input type="checkbox" data-step="c1">開けた</label>
+  </div>
+
+  <div class="card" id="c2">
+    <h2><span class="num">2</span>ファイルを1つずつ入れかえる</h2>
+    <p class="sub">「コピー」を押してから、Apps Script で同じ名前のファイルを開き、中身を全部入れかえます。4つとも行ってください。（Mac の場合は Ctrl のかわりに ⌘ を使います）</p>
+    <div id="files"></div>
+    <p class="sub">※「appsscript.json」が一覧にないときは、Apps Script の左の <b>歯車（プロジェクトの設定）</b> →「<b>「appsscript.json」マニフェスト ファイルをエディタで表示する</b>」にチェックを入れると出てきます。</p>
+  </div>
+
+  <div class="card" id="c3">
+    <h2><span class="num">3</span>新しい版で公開し直す</h2>
+    <ol>
+      <li>Apps Script の右上の「<b>デプロイ</b>」→「<b>デプロイを管理</b>」を押す</li>
+      <li>右上の <b>鉛筆のマーク</b>（編集）を押す</li>
+      <li>「バージョン」を「<b>新バージョン</b>」にする</li>
+      <li>右下の「<b>デプロイ</b>」を押す</li>
+      <li>「アクセスを承認」と出たら、自分の学校アカウントを選んで許可する</li>
+    </ol>
+    <div class="warn">「<b>新しいデプロイ</b>」は押さないでください。アプリのURLが変わり、子どもに配ったURLが古い版のままになります。</div>
+    <label class="chk"><input type="checkbox" data-step="c3">公開し直した</label>
+  </div>
+
+  <div class="card" id="c4">
+    <h2><span class="num">4</span>仕上げ</h2>
+    <ol>
+      <li>スプレッドシートを読みこみ直す</li>
+      <li>メニュー「九九チェック」→「はじめに（設定の案内）」で、ステップ1「<b>初期設定をする</b>」をもう一度押す（記録は消えません）</li>
+      <li>先生の画面を開き直し、いちばん下のバージョンが <b id="v4">新しい版</b> になっていれば完了です</li>
+    </ol>
+    <label class="chk"><input type="checkbox" data-step="c4">完了した</label>
+  </div>
+  <p class="sub" style="text-align:center">うまくいかないときは、マニュアルの「アップデートのしかた」「困ったとき」を見てください。</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hp = new URLSearchParams(location.hash.slice(1));
+const sid = /^[\w-]{20,}$/.test(hp.get("sid") || "") ? hp.get("sid") : "";
+const from = /^\d+\.\d+\.\d+$/.test(hp.get("from") || "") ? hp.get("from") : "";
+const isMac = /Mac/.test(navigator.platform);
+const K = k => `<kbd>Ctrl</kbd>＋<kbd>${k}</kbd>`;   // 先生は Windows が多いので Ctrl で書く（Mac は ⌘）
+const TEXT = {};
+let INFO = null;
+const store = k => "kkupd_" + (INFO ? INFO.latest : "") + "_" + k;
+function mark(id, on){ $(id).classList.toggle("done", !!on); }
+
+$("open1").innerHTML = sid
+  ? `<p><a class="btn" href="https://script.google.com/home/projects/${sid}/edit" target="_blank" rel="noopener">自分の Apps Script を開く</a></p><p class="sub">新しいタブで開きます。このページと行ったり来たりしながら進めます。</p>`
+  : `<p>九九チェックのスプレッドシートを開き、メニューの「<b>拡張機能</b>」→「<b>Apps Script</b>」を押します。</p><p class="sub">アプリの「このアプリについて」→「更新を確認する」→「アップデートはこちら」から来ると、ここにボタンが出ます。</p>`;
+
+async function load(){
+  try{
+    INFO = await fetch("../version.json?t=" + Date.now()).then(r => r.json());
+  }catch(e){ $("ver").textContent = "最新版の情報を読めませんでした。ページを読みこみ直してください。"; return; }
+  $("ver").innerHTML = `最新版：<b>バージョン ${esc(INFO.latest)}</b>（${esc(INFO.released)}）` + (from ? `　いまの版：${esc(from)}` : "");
+  $("notes").innerHTML = (INFO.notes || []).map(n => `<li>${esc(n)}</li>`).join("");
+  $("v4").textContent = "バージョン " + INFO.latest;
+  $("files").innerHTML = INFO.files.map((f, i) => `
+    <div class="file" id="f${i}">
+      <b>${esc(f.name)}</b>
+      <button class="btn" id="b${i}" onclick="copyFile(${i})">コピー</button>
+      <div class="how">Apps Script の左の一覧で「<b>${esc(f.name)}</b>」を押す → 中身をクリック → ${K("A")}（全部選ぶ）→ ${K("V")}（貼りつけ）→ ${K("S")}（保存）</div>
+    </div>`).join("");
+  INFO.files.forEach((f, i) => { fetch(f.path + "?v=" + encodeURIComponent(INFO.latest)).then(r => r.text()).then(t => TEXT[i] = t); if(localStorage.getItem(store("f"+i))) mark("f"+i, 1); });
+  document.querySelectorAll("[data-step]").forEach(c => { c.checked = !!localStorage.getItem(store(c.dataset.step)); mark(c.dataset.step, c.checked);
+    c.onchange = () => { c.checked ? localStorage.setItem(store(c.dataset.step), 1) : localStorage.removeItem(store(c.dataset.step)); mark(c.dataset.step, c.checked); }; });
+  checkFiles();
+}
+async function copyFile(i){
+  const b = $("b" + i);
+  try{
+    const t = TEXT[i] ?? await fetch(INFO.files[i].path).then(r => r.text());
+    await navigator.clipboard.writeText(t);
+    b.textContent = "✓ コピーしました"; b.classList.add("copied");
+    localStorage.setItem(store("f"+i), 1); mark("f"+i, 1); checkFiles();
+    setTimeout(() => { b.textContent = "もう一度コピー"; b.classList.remove("copied"); }, 4000);
+  }catch(e){ b.textContent = "コピーできませんでした。もう一度押してください"; }
+}
+function checkFiles(){ mark("c2", INFO && INFO.files.every((f, i) => localStorage.getItem(store("f"+i)))); }
+load();
+</script>
+</body>
+</html>
